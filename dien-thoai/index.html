@@ -1,1 +1,10 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đế Chế, bản điện thoại</title><script>location.replace("../?dt=1")</script></head><body style="background:#141019;color:#f0dfb8;font:18px system-ui;padding:24px"><a style="color:inherit" href="../?dt=1">Vào chơi Đế Chế, bản điện thoại</a></body></html>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#141019"><title>Đế Chế, bản điện thoại</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#141019;touch-action:none;overscroll-behavior:none}#game{position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0}</style></head><body>
+<iframe id="game" title="Đế Chế" src="../?dt=1&khung=1&v=1798196157" allow="autoplay; fullscreen; screen-wake-lock"></iframe>
+<script>
+// Vao tran thi nam ngang. May nao khong cho trang web xoay man hinh (iPhone, hoac dang khoa xoay) thi tu quay khung game 90 do.
+let ngang=false;const g=document.getElementById('game');
+function xep(){const w=innerWidth,h=innerHeight,q=ngang&&h>w;g.style.width=(q?h:w)+'px';g.style.height=(q?w:h)+'px';g.style.transform=q?`translateX(${w}px) rotate(90deg)`:'none';scrollTo(0,0)}
+window.xoayNgang=()=>{ngang=true;xep();const e=document.documentElement;Promise.resolve(document.fullscreenElement||e.requestFullscreen?.({navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{}).finally(()=>{xep();setTimeout(xep,350)})};
+addEventListener('resize',xep);addEventListener('orientationchange',()=>setTimeout(xep,250));visualViewport?.addEventListener('resize',xep);xep();g.onload=()=>g.contentWindow.focus();
+</script></body></html>
