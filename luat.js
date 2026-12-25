@@ -386,12 +386,13 @@ class Tran{
   if(xong()){u.duong=null;return true}
   if(!u.duong){if(this.nut<=0)return false;u.duong=this.tim(u,R);if(!u.duong.D.length){if(!u.duong.toi||R.kin||R.x===undefined){const t=u.duong.toi;u.duong=null;return t?(R.kin?true:false):null}u.duong.D.push([R.x,R.y])}}
   const D=u.duong;let p=D.D[D.i];if(!p){const t=D.toi;u.duong=null;if(D.tam)return false;return t?(R.kin?true:xong()):null}
-  if((this.coDoi||this.coCap)&&!LINH[u.loai]?.tau){const l=kc(u.x,u.y,p[0],p[1])||1,h=this.doCao(u.x+(p[0]-u.x)/l*.6,u.y+(p[1]-u.y)/l*.6)-this.doCao(u.x,u.y);if(h>.06)dt*=.86}const cuoi=!D.tam&&D.i===D.D.length-1&&!R.kin&&R.x!==undefined&&D.toi;const tx=cuoi?R.x:p[0],ty=cuoi?R.y:p[1];const L=kc(u.x,u.y,tx,ty),w=u.viec,v=(w&&w.v&&!u.dich?Math.min(w.v*1.03,TOC(u)):TOC(u))*(u.loai==='dan'?1+7/11*this.phe[u.phe].cn.day:1)*dt;
+  if((this.coDoi||this.coCap)&&!LINH[u.loai]?.tau){const l=kc(u.x,u.y,p[0],p[1])||1,h=this.doCao(u.x+(p[0]-u.x)/l*.6,u.y+(p[1]-u.y)/l*.6)-this.doCao(u.x,u.y);if(h>.06)dt*=.86}const cuoi=!D.tam&&D.i===D.D.length-1&&!R.kin&&R.x!==undefined&&D.toi;const tx=cuoi?R.x:p[0],ty=cuoi?R.y:p[1];const L=kc(u.x,u.y,tx,ty),w=u.viec,v=(w&&w.v&&!u.dich?Math.min(w.v*1.03,TOC(u)):TOC(u))*(u.loai==='dan'?1+7/11*this.phe[u.phe].cn.day:1)*dt*(cuoi&&L<.3?Math.max(.55,L/.3):1)*this.da(u);
   if(L<Math.max(v,.12)||(!cuoi&&L<.35&&D.i<D.D.length-1)){D.i++;return false}
   const dx=(tx-u.x)/L*v,dy=(ty-u.y)/L*v;if(D.xuyen){u.x+=dx;u.y+=dy}else this.buoc(u,dx,dy);this.quay(u,tx-u.x,ty-u.y);u.hd='di';
   u.do_=(u.do_||0)+dt;if(u.do_>.7){const m=kc(u.x,u.y,u.lx??-9,u.ly??-9);u.lx=u.x;u.ly=u.y;u.do_=0;if(m<(u.viec?.v||TOC(u))*.7*.25){u.ket++;u.duong=null;if(u.ket>5){u.ket=0;return null}}else if(u.ket&&m>(u.viec?.v||TOC(u))*.7*.6)u.ket--}
   return false}
  buoc(u,dx,dy){const C=this.cH,k=(x,y)=>x>0&&y>0&&x<N&&y<N&&!C[(x|0)+(y|0)*N];if(C[(u.x|0)+(u.y|0)*N]){u.x+=dx;u.y+=dy;return}if(k(u.x+dx,u.y+dy)){u.x+=dx;u.y+=dy}else{const v=Math.hypot(dx,dy)*.8,a=dx?Math.sign(dx)*Math.max(Math.abs(dx),Math.min(v,Math.abs(dy))):0,b=dy?Math.sign(dy)*Math.max(Math.abs(dy),Math.min(v,Math.abs(dx))):0;if(k(u.x+dx,u.y)&&Math.abs(dx)>.0005)u.x+=k(u.x+a,u.y)?a:dx;else if(k(u.x,u.y+dy)&&Math.abs(dy)>.0005)u.y+=k(u.x,u.y+b)?b:dy}}
+ da(u){u.daN=this.t-(u.daT??-9)<.12?Math.min(1,u.daN+.2):.5;u.daT=this.t;return u.daN} // lay da khi cat buoc, ham lai khi toi noi
  quay(u,dx,dy){const sx=(dx-dy),sy=(dx+dy)*.5;if(!sx&&!sy)return;const g=Math.atan2(sy,sx)/(Math.PI/4);let d=((g-u.h)%8+12)%8-4;if(Math.abs(d)>.68)u.h=(Math.round(g)+8)%8} // 0 phai,1 phai-xuong,2 xuong...
  // ---- vong lap ----
  buocMot(dt){
