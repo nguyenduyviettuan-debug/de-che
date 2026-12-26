@@ -1,0 +1,2 @@
+Các tệp hu-*.webp là hình dựng từ Eteru VFX (Apache-2.0), đã chỉnh sửa: kết xuất thành dải 16 khung, làm mềm viền, đổi màu và cỡ.
+The hu-*.webp files are modified renders made from Eteru VFX (Apache-2.0).
