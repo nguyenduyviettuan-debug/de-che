@@ -60,10 +60,10 @@ for(const[k,q]of Object.entries({
  ben:{gia:{go:100},lau:50},thap:{gia:{da:150},lau:80,can:'coi'},tuong:{gia:{da:5},lau:8,can:'coi'},cong:{can:'coi'},
  kyquan:{gia:{go:1000,vang:1000,da:1000}}}))Object.assign(NHA[k],q);
 // thu: an co (cuu, bo) theo ve phe nao thay truoc; huou chay; lon rung danh tra; soi tu tan cong
-const THU={cuu:{ten:'Cừu',mau:8,toc:1.15,thit:100,dan:1,nhin:3,mota:'Hiền, đứng quanh quẩn một chỗ. Cho dân tới làm thịt rồi vác về.'},
- bo:{ten:'Bò',mau:16,toc:.95,thit:150,dan:1,nhin:3,mota:'Như cừu nhưng nhiều thịt hơn.'},
- huou:{ten:'Hươu',mau:10,toc:2.3,thit:150,mota:'Bị bắn là bỏ chạy. Nên dựng Kho gần đàn hươu.'},
- lon:{ten:'Lợn rừng',mau:120,cong:8,toc:1.95,tam:1.0,nhip:1.6,duoi:14,thit:300,mota:'Rất nhiều thịt nhưng húc đau. Cần 4 dân trở lên cùng săn.'},
+const THU={cuu:{ten:'Cừu',mau:8,toc:1.15,thit:100,dan:1,nhin:3,mota:'Hiền. Cho dân đi tới sát, nó sẽ đi về phía ngược lại, lùa được về Nhà chính rồi hãy làm thịt.'},
+ bo:{ten:'Bò',mau:16,toc:.95,thit:150,dan:1,nhin:3,mota:'Lùa được như cừu nhưng nhiều thịt hơn.'},
+ huou:{ten:'Hươu',mau:10,toc:2.3,thit:150,mota:'Dân đứng phía nào, nó đi về phía ngược lại. Có thể lùa dần về Nhà chính.'},
+ lon:{ten:'Lợn rừng',mau:120,cong:8,toc:.98,tam:1.0,nhip:1.6,duoi:30,thit:300,mota:'Rất nhiều thịt nhưng húc đau. Ném một phát rồi chạy về Nhà chính, nó sẽ đuổi theo.'},
  soi:{ten:'Sói',mau:28,cong:5,toc:2.05,tam:.95,nhip:1.2,duoi:9,rinh:4.2,thit:100,mota:'Thấy người là lao vào cắn. Có 100 thịt nhưng ôi rất nhanh.'}};
 const SAN={tam:4.2,cong:5,nhip:1.5};
 const LUYEN={chinh:['dan'],trai:['kiem','giao'],ban:['cung','lao','cungky'],chuong:['sat','ky','lada'],xuong:['xe','neda','noday'],ben:['thuyenca','tauchien','tauhoa'],tuvien:['tu'],cho:['xebuon'],dai:['canve','maybang']};
@@ -250,11 +250,18 @@ class Tran{
    if(v){a.dich=v.id;const d=kc(a.x,a.y,v.x,v.y);if(a.ra>0){a.ra-=dt;a.hd='danh';if(a.ra<=0&&d<L.tam+.6){this.danhTrung(a,v,L.cong);this.bao('chem',v.x,v.y,{loai:a.loai,x0:a.x,y0:a.y,vs:v.loai,la:'linh',id:v.id})}return}
     if(d<=L.tam){a.duong=null;this.quay(a,v.x-a.x,v.y-a.y);if(a.hoi<=0){a.hoi=L.nhip;a.ra=L.nhip*.42;a.hd='danh';a.hdT=0}else if(a.hd!=='danh'||a.hdT>L.nhip*.8)a.hd='dung';return}
     a.lai=(a.lai||0)-dt;if(a.lai<=0||!a.duong){a.lai=.35;a.duong=d<3&&this.thong(a.x,a.y,v.x,v.y)?{D:[[v.x,v.y]],toi:true,i:0}:null}const k=this.toiCho(a,{x0:v.x|0,y0:v.y|0,x1:v.x|0,y1:v.y|0,kin:1},dt,()=>false);if(a.hd==='di')a.hd='chay';if(k===null){a.dich=0;a.ve=1}return}
-   a.dich=0}
+   if(a.dich&&a.loai==='lon')a.goc={x:a.x,y:a.y};a.dich=0}
+  if((a.loai==='huou'||L.dan)&&this.capHuou(a,dt,L))return;
   if(a.so>0){a.so-=dt;if(a.muc&&di(a.muc.x,a.muc.y)){a.muc=this.chaySo(a)}if(a.so<=0){a.so=0;a.muc=null;a.goc={x:a.x,y:a.y};a.nghi=2+this.r()*3;a.hd='dung'}return}
   if(!L.dan&&!L.cong&&a.quet<=0){a.quet=.5;const u=this.nguoiGan(a.x,a.y,1.6);if(u){a.kinh=u;a.so=1.2;a.muc=this.chaySo(a)}}
   if(a.muc){if(di(a.muc.x,a.muc.y)){a.muc=null;a.hd='dung';a.nghi=3+this.r()*7}return}
-  a.nghi-=dt;if(a.nghi<=0){if(a.hd==='dung'&&a.loai!=='soi'&&this.r()<.6){a.hd='an';a.hdT=0;a.nghi=3+this.r()*5}else{const R=L.dan?1.1:2.6;a.hd='dung';const x=a.goc.x+(this.r()-.5)*2*R,y=a.goc.y+(this.r()-.5)*2*R;if(this.trong(x|0,y|0)&&!this.chan[(x|0)+(y|0)*N]&&this.thong(a.x,a.y,x,y))a.muc={x,y};a.nghi=1}}}
+  a.nghi-=dt;if(a.nghi<=0){if(a.hd==='dung'&&a.loai!=='soi'&&this.r()<(a.loai==='huou'?.85:.6)){a.hd='an';a.hdT=0;a.nghi=3+this.r()*5}else{const R=L.dan||a.loai==='huou'?1.1:2.6;a.hd='dung';const x=a.goc.x+(this.r()-.5)*2*R,y=a.goc.y+(this.r()-.5)*2*R;if(this.trong(x|0,y|0)&&!this.chan[(x|0)+(y|0)*N]&&this.thong(a.x,a.y,x,y))a.muc={x,y};a.nghi=1}}}
+ // huou: di nguoc phia nguoi dung (nhieu nguoi thi cong don), gap vat can thi lach it nhat va giu mot ben
+ capHuou(a,dt,L){if(a.quet<=0){a.quet=.2;const R=L.dan?a.so>0?3.3:2:a.so>0?4.4:2.7;let sx=0,sy=0;const c=a.x/2|0,b=a.y/2|0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const o=this.luoi.get(c+i+(b+j)*128);if(o)for(const u of o){if(u.mau<=0||u.la!=='linh'||L.dan&&u.viec?.t!=='di')continue;const d=kc(a.x,a.y,u.x,u.y);if(d<R&&d>.01){const w=1/(d*d);sx+=(a.x-u.x)*w;sy+=(a.y-u.y)*w}}}
+   if(sx||sy)a.so=Math.max(a.so||0,.45);else if(a.so>0&&a.kinh){sx=a.x-a.kinh.x;sy=a.y-a.kinh.y}
+   if(a.so>0&&(sx||sy)){const g=Math.atan2(sy,sx),k=a.ne||1;a.huong=null;for(const xa of[1.8,.8,.45]){for(const q of xa>.5?[0,.3,-.3,.6,-.6,.95,-.95,1.3,-1.3,1.7,-1.7]:[0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.6,-2.6,3.1]){const e=g+q*k,x=a.x+Math.cos(e)*xa,y=a.y+Math.sin(e)*xa;if(this.trong(x|0,y|0)&&!this.chan[(x|0)+(y|0)*N]&&(xa<.5||this.thong(a.x,a.y,x,y))){a.huong=e;if(xa<.5){a.so=Math.max(a.so,1.1);a.quet=.9}if(q)a.ne=Math.sign(q*k);break}}if(a.huong!==null)break}}}
+  if(!(a.so>0))return false;a.so-=dt;a.muc=null;if(a.huong!=null){const v=(a.kinh?L.toc:L.dan?1.3:1.5)*dt,x=Math.cos(a.huong),y=Math.sin(a.huong);this.buoc(a,x*v,y*v);this.quay(a,x,y);a.hd='chay'}else a.hd='dung';
+  if(a.so<=0){a.so=0;a.kinh=null;a.huong=null;a.goc={x:a.x,y:a.y};a.nghi=2+this.r()*3;a.hd='dung'}return true}
  chaySo(a){const k=a.kinh||{x:a.x+this.r()-.5,y:a.y+this.r()-.5},g=Math.atan2(a.y-k.y,a.x-k.x);for(const q of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3]){const x=a.x+Math.cos(g+q)*4,y=a.y+Math.sin(g+q)*4;if(this.trong(x|0,y|0)&&!this.chan[(x|0)+(y|0)*N]&&this.thong(a.x,a.y,x,y))return{x,y}}return null}
  tk(p,loai){return this.nha.filter(b=>b.phe===p&&b.loai===loai)}
  themLinh(loai,phe,x,y){const L=LINH[loai];const u={id:this.id++,la:'linh',loai,phe,x,y,mau:L.mau,toi:L.mau,h:2,viec:null,sau:[],duong:null,vac:0,vacLoai:null,hoi:0,ra:0,hd:'dung',hdT:0,quet:this.r()*.4,ket:0,px:x,py:y};u.the=0;u.mau=u.toi=this.mauToi(loai,phe);u.hs=this.tocHe(loai,phe);if(loai==='tu')u.tin=1;u.nuoc=this.phe[phe].dt;if(loai==='canve'&&this.phe[phe].D.quai)u.to=1;this.linh.push(u);this.map.set(u.id,u);return u}
@@ -295,7 +302,7 @@ class Tran{
  cho(p){let n=0;for(const b of this.nha)if(b.phe===p&&b.tien>=1)n+=(NHA[b.loai].dan||0)+(b.loai==='chinh'&&this.phe[p].D.choThem||0);return Math.min(TD,n)}
  dangLuyen(p){let n=0;for(const b of this.nha)if(b.phe===p)for(const h of b.hang)if(LINH[h.loai])n++;return n}
  // ---- lenh ----
- lenh(p,L){const U=(L.ds||[]).map(i=>this.map.get(i)).filter(u=>u&&u.la==='linh'&&u.phe===p&&u.mau>0&&!u.o);
+ lenh(p,L){if(this.xong!==null)return 0;const U=(L.ds||[]).map(i=>this.map.get(i)).filter(u=>u&&u.la==='linh'&&u.phe===p&&u.mau>0&&!u.o);
   const giao=(u,v)=>{if(L.noi&&u.viec){u.sau.push(v);return}u.sau=[];this.nhan(u,v)};
   const C=(L.ds||[]).map(i=>this.map.get(i)).filter(a=>a&&a.la==='thu'&&a.phe===p&&a.mau>0);if(C.length){if(L.x!==undefined)C.forEach((a,i)=>{a.muc=null;a.duong=null;a.ket=0;const q=i*2.4,d=i?.35+.22*Math.sqrt(i):0;let x=L.x+Math.cos(q)*d,y=L.y+Math.sin(q)*d;if(!this.trong(x|0,y|0)||this.chan[(x|0)+(y|0)*N]){x=L.x;y=L.y}a.di={x,y}});else if(L.t==='dung')C.forEach(a=>{a.di=null;a.duong=null;a.goc={x:a.x,y:a.y}});if(!U.length&&L.t!=='xoa')return C.length}
   if(L.t==='di'||L.t==='tien'||L.t==='tuan'){const O=this.doiHinh(U,L.x,L.y,L.hinh||0),n=U.length,ql=U.filter(u=>u.loai!=='dan');const v=ql.length>1&&n>1?Math.min(...ql.map(u=>LINH[u.loai].toc)):0;const nh=n>3?{x:L.x,y:L.y}:null;for(const[u,x_,y_]of O){let x=x_,y=y_;this.cH=this.luoiCua(u);if(this.cH[(x|0)+(y|0)*N]){const q=this.oGan(x,y,this.vungU(u),12);if(q){x=q[0]+(u.id%5-2)*.12;y=q[1]+(u.id%3-1)*.2}}const w={t:L.t,x,y};if(v&&u.loai!=='dan')w.v=v;if(nh)w.nh=nh;if(L.t==='tuan'){w.a={x:u.x,y:u.y};w.b={x,y}}giao(u,w)}return n}
@@ -315,6 +322,7 @@ class Tran{
   if(L.t==='xay')U.forEach(u=>u.loai==='dan'?giao(u,{t:'xay',m:L.m}):0);
   if(L.t==='cay')U.forEach(u=>u.loai==='dan'?giao(u,{t:'cay',m:L.m}):0);
   if(L.t==='nop')U.forEach(u=>u.loai==='dan'||u.loai==='thuyenca'?giao(u,{t:'nop',m:L.m}):0);
+  if(L.t==='bodo'){let q=0;U.forEach(u=>{if(u.loai!=='dan'||!(u.vac>0))return;const c=Math.floor(u.vac);if(c>0){q++;this.bao('bodo',u.x,u.y,{loai:u.vacLoai,q:c,phe:p})}u.vac=0;u.vacLoai=null;if(u.viec?.t==='nop')this.tiep(u);else if(u.viec?.kho){u.viec.kho=0;u.duong=null;u.cd=null}});return q}
   if(L.t==='dung')U.forEach(u=>{this.nhaRuong(u);u.sau=[];u.viec=null;u.cd=null;u.duong=null});
   if(L.t==='dat'){const D=NHA[L.loai];const dk=this.dieuKien(p,L.loai),gN=this.giaN(p,L.loai);if(dk)return dk;if(!this.du(p,gN))return'Không đủ tài nguyên';if(!this.datDuoc(L.loai,L.x,L.y,p))return'Không đặt được ở đây';this.tra(p,gN);const cu=D.cong&&this.oNha[L.x+L.y*N];if(cu){const n=this.sk.length;this.sap(cu);this.sk.length=n}const b=this.datNha(L.loai,p,L.x,L.y,false);U.forEach(u=>u.loai==='dan'&&giao(u,{t:'xay',m:b.id}));return b}
   if(L.t==='luyen'){const b=this.map.get(L.m);if(!b||b.phe!==p||b.tien<1)return'';const D=LINH[L.loai];const gL=this.giaL(p,L.loai);if((D.doi||1)>this.phe[p].doi)return'Cần '+DOI[D.doi];if(!(LUYEN[b.loai]||[]).includes(L.loai)||this.cam(p,L.loai))return'';if(b.hang.length>=15)return'Hàng chờ đã đầy';if(this.dan(p)+this.dangLuyen(p)>=this.cho(p))return this.cho(p)>=TD?'Đã đạt giới hạn quân':'Thiếu chỗ ở, hãy xây Nhà dân';if(!this.du(p,gL))return'Không đủ tài nguyên';this.tra(p,gL);b.hang.push({loai:L.loai,t:0,lau:D.lau,gia:gL});return 1}
@@ -510,6 +518,7 @@ class Tran{
   if(w){this.quay(u,w.x-u.x,w.y-u.y);niem();w.mau=Math.min(w.toi,w.mau+3.2*(P.D.chua||1)*dt);w.duocChua=this.t;return true}return false}
  capBuon(u,dt){const v=u.viec;let A=this.map.get(v.m);if(!A||A.phe!==u.phe||A.tien<1){A=this.nha.find(b=>b.phe===u.phe&&b.loai==='cho'&&b.tien>=1);if(!A){this.tiep(u);return}v.m=A.id}const B=this.map.get(v.k);if(!B||B.la==='nha'&&B.phe===u.phe){this.tiep(u);return}const C=v.ve?A:B;
   const k=this.toiCho(u,{x0:C.x,y0:C.y,x1:C.x+C.o-1,y1:C.y+C.o-1,kin:1},dt,()=>this.kcHinh(u,C)<.95);if(k===null){v.hut=(v.hut||0)+1;if(v.hut>3)this.tiep(u)}else if(k){if(v.ve){if(u.hang){const q=Math.round(kc(A.cx,A.cy,B.cx,B.cy)*1.15);this.phe[u.phe].vang+=q;this.phe[u.phe].tk.thu+=q;this.phe[u.phe].tk.r.vang+=q;this.bao('nop',u.x,u.y,{loai:'vang',q,phe:u.phe})}u.hang=0;v.ve=0}else{u.hang=1;v.ve=1}v.hut=0;u.duong=null}}
+ moHet(){this.phe[0].thay.fill(2);for(const b of this.nha)b.thay=true}
  capNhatNhin(){for(const P of this.phe){if(P.i===1&&this.may.length===1)continue;if(P.D.lo&&!P.daLo){P.daLo=1;const g=this.goc[1-P.i];for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(i*i+j*j<20)P.thay[g.x+i+(g.y+j)*N]=1;if(P.i===0)for(const b of this.nha)if(b.phe===1&&b.loai==='chinh')b.thay=true}const T=P.thay;for(let i=0;i<T.length;i++)if(T[i]===2)T[i]=1;const xem=(x,y,r)=>{const q=r*r,x0=Math.max(0,x-r|0),x1=Math.min(N-1,x+r|0),y0=Math.max(0,y-r|0),y1=Math.min(N-1,y+r|0);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)if((i+.5-x)**2+(j+.5-y)**2<=q)T[i+j*N]=2};for(const u of this.linh)if(u.phe===P.i)xem(u.x,u.y,LINH[u.loai].nhin+(this.doCao(u.x,u.y)>.6?2:0));for(const a of this.thu)if(a.phe===P.i&&a.mau>0)xem(a.x,a.y,3);for(const b of this.nha){if(b.phe===P.i)xem(b.cx,b.cy,b.tien<1?3:NHA[b.loai].nhin+b.o/2+(P.cn.canh&&!NHA[b.loai].rao?3:0));else if(P.i===0&&T[(b.cx|0)+(b.cy|0)*N]===2)b.thay=true}}}
 }
 // ================= MAY DICH =================
